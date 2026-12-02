@@ -210,7 +210,7 @@ function formatDate(dateStr) {
 
       <!-- Comments Section -->
       <transition name="comments">
-        <div v-if="commentsOpen" ref="commentsSection" class="border-t border-gray-100 p-8 mt-6 scroll-mt-24">
+        <div v-if="commentsOpen" ref="commentsSection" class="border-t border-gray-100 p-8 scroll-mt-24">
           <h2 class="text-xl font-bold text-gray-900 mb-6">
             Комментарии
             <span v-if="totalComments" class="text-gray-500 text-base font-normal">({{ totalComments }})</span>
@@ -230,7 +230,7 @@ function formatDate(dateStr) {
             <p class="text-gray-500 mt-3">Пока нет комментариев. Будьте первым!</p>
           </div>
 
-          <div v-else class="mt-8 space-y-6">
+          <div v-else class="mt-4 space-y-6">
             <div v-for="comment in comments" :key="comment.id" class="flex gap-3">
               <!-- Avatar -->
               <div
