@@ -65,7 +65,7 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <div class="max-w-3xl mx-auto">
+  <div class="max-w-5xl mx-auto">
     <div v-if="loading" class="animate-pulse space-y-4">
       <div class="h-8 bg-gray-200 rounded w-1/3"></div>
       <div class="h-64 bg-gray-200 rounded"></div>

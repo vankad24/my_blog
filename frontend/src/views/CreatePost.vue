@@ -51,7 +51,7 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <div class="max-w-3xl mx-auto">
+  <div class="max-w-5xl mx-auto">
     <h1 class="text-2xl font-bold text-gray-900 mb-6">Новый пост</h1>
 
     <div v-if="error" class="bg-red-50 border border-red-200 text-red-700 rounded-lg p-4 mb-4">
