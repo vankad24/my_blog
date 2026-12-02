@@ -99,7 +99,7 @@ function closeDropdown() {
       </span>
 
       <!-- Кнопка "Добавить" -->
-      <div class="relative">
+      <div>
         <button
           type="button"
           @click="toggleDropdown"
@@ -115,7 +115,7 @@ function closeDropdown() {
         <div
           v-if="showDropdown"
           @clickoutside="closeDropdown"
-          class="absolute z-20 right-0 mt-2 w-64 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden"
+          class="absolute z-20 left-0 mt-2 w-64 max-w-full bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden"
         >
           <!-- Список тегов -->
           <div class="max-h-60 overflow-y-auto">
