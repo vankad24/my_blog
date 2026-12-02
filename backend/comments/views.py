@@ -1,5 +1,5 @@
-from rest_framework import status, permissions, generics
-from rest_framework.response import Response
+from rest_framework import permissions, generics
+from rest_framework.exceptions import PermissionDenied
 from django.utils import timezone
 from django.contrib.contenttypes.models import ContentType
 from .models import Comment
@@ -59,14 +59,15 @@ class CommentDetailView(generics.RetrieveUpdateDestroyAPIView):
     def perform_update(self, serializer):
         # Автор может редактировать только свой комментарий
         if serializer.instance.author != self.request.user:
-            return Response(
-                {'error': 'Нет прав для редактирования'},
-                status=status.HTTP_403_FORBIDDEN,
-            )
+            raise PermissionDenied('Нет прав для редактирования')
         serializer.save()
 
-    def perform_destroy(self, serializer):
-        # Мягкое удаление
-        serializer.instance.deleted_at = timezone.now()
-        serializer.instance.save()
+    def perform_destroy(self, instance):
+        # Мягкое удаление: автор, модератор или админ
+        user = self.request.user
+        is_staff = user.role in ('moderator', 'admin')
+        if instance.author != user and not is_staff:
+            raise PermissionDenied('Нет прав для удаления')
+        instance.deleted_at = timezone.now()
+        instance.save()
 

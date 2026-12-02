@@ -82,6 +82,15 @@ export const usePostsStore = defineStore('posts', () => {
     return data
   }
 
+  async function updateComment(id, commentData) {
+    const { data } = await apiClient.patch(`/comments/${id}/`, commentData)
+    return data
+  }
+
+  async function deleteComment(id) {
+    await apiClient.delete(`/comments/${id}/`)
+  }
+
   async function registerPostView(id) {
     const { data } = await apiClient.post(`/posts/${id}/view/`)
     return data
@@ -103,6 +112,8 @@ export const usePostsStore = defineStore('posts', () => {
     createTag,
     fetchComments,
     createComment,
+    updateComment,
+    deleteComment,
     registerPostView,
   }
 })
