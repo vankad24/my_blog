@@ -1,6 +1,6 @@
 <script setup>
 import { useAuthStore } from '@/stores/auth'
-import PostCard from '@/components/PostCard.vue'
+import PostWithComments from '@/components/PostWithComments.vue'
 
 const authStore = useAuthStore()
 
@@ -43,7 +43,7 @@ function handleDelete(id) {
     <p class="text-gray-500 text-lg">Постов пока нет</p>
   </div>
   <div v-else class="space-y-6">
-    <PostCard
+    <PostWithComments
       v-for="post in posts"
       :key="post.id"
       :post="post"

@@ -2,7 +2,7 @@ from rest_framework import status, permissions, generics, filters, serializers
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from django.db.models import F
+from django.db.models import Count, F, Q
 from django.utils import timezone
 from users import redis_store
 from users.visitors import get_visitor_key
@@ -30,7 +30,12 @@ class PostListView(generics.ListCreateAPIView):
     def get_queryset(self):
         queryset = Post.objects.select_related(
             'author'
-        ).prefetch_related('tags').all()
+        ).prefetch_related('tags').annotate(
+            comments_count=Count(
+                'comments',
+                filter=Q(comments__deleted_at__isnull=True),
+            ),
+        ).all()
 
         # Фильтрация по статусу
         status_filter = self.request.query_params.get('status')
@@ -76,7 +81,12 @@ class PostDetailView(generics.RetrieveUpdateDestroyAPIView):
     def get_queryset(self):
         return Post.objects.select_related(
             'author'
-        ).prefetch_related('tags', 'likers').all()
+        ).prefetch_related('tags', 'likers').annotate(
+            comments_count=Count(
+                'comments',
+                filter=Q(comments__deleted_at__isnull=True),
+            ),
+        ).all()
 
     def get_serializer_class(self):
         if self.request.method in ['PUT', 'PATCH']:
@@ -174,7 +184,12 @@ class LikedPostsListView(generics.ListAPIView):
     def get_queryset(self):
         return Post.objects.select_related(
             'author'
-        ).prefetch_related('tags').filter(
+        ).prefetch_related('tags').annotate(
+            comments_count=Count(
+                'comments',
+                filter=Q(comments__deleted_at__isnull=True),
+            ),
+        ).filter(
             likers__user=self.request.user
         ).order_by('-created_at').distinct()
 

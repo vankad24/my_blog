@@ -1,0 +1,206 @@
+<script setup>
+import { ref, computed, onMounted } from 'vue'
+import { usePostsStore } from '@/stores/posts'
+import CommentForm from '@/components/CommentForm.vue'
+import MarkdownPreview from '@/components/MarkdownPreview.vue'
+import { formatRelativeDate } from '@/utils/formatDate'
+
+const props = defineProps({
+  postId: {
+    type: Number,
+    required: true,
+  },
+  postAuthorLogin: {
+    type: String,
+    default: null,
+  },
+})
+
+const emit = defineEmits(['count'])
+
+const postsStore = usePostsStore()
+const comments = ref([])
+const loading = ref(true)
+
+const totalComments = computed(() =>
+  comments.value.reduce((sum, comment) => sum + 1 + (comment.replies?.length || 0), 0),
+)
+
+onMounted(loadComments)
+
+async function loadComments() {
+  try {
+    comments.value = await postsStore.fetchComments(props.postId)
+  } catch {
+    comments.value = []
+  } finally {
+    loading.value = false
+    emit('count', totalComments.value)
+  }
+}
+
+async function handleComment(data) {
+  data.object_id = props.postId
+  await postsStore.createComment(data)
+  await loadComments()
+}
+
+function formatDate(dateStr) {
+  return formatRelativeDate(dateStr)
+}
+
+function commentAuthorName(comment) {
+  return comment.author_name || comment.author_login || 'Аноним'
+}
+
+function commentAuthorLogin(comment) {
+  return comment.author_login || null
+}
+
+function isCommentByPostAuthor(comment) {
+  return Boolean(props.postAuthorLogin) && commentAuthorLogin(comment) === props.postAuthorLogin
+}
+
+const AVATAR_COLORS = [
+  'bg-rose-500',
+  'bg-pink-500',
+  'bg-fuchsia-500',
+  'bg-violet-500',
+  'bg-indigo-500',
+  'bg-blue-500',
+  'bg-sky-500',
+  'bg-teal-500',
+  'bg-emerald-500',
+  'bg-amber-500',
+  'bg-orange-500',
+  'bg-cyan-600',
+]
+
+function avatarClass(login) {
+  const key = login || 'anonymous'
+  let hash = 0
+  for (let i = 0; i < key.length; i += 1) {
+    hash = (hash * 31 + key.charCodeAt(i)) % 100000
+  }
+  return AVATAR_COLORS[hash % AVATAR_COLORS.length]
+}
+
+function avatarInitial(comment) {
+  const source = comment.author_name || comment.author_login || '?'
+  return source.trim().charAt(0).toUpperCase()
+}
+</script>
+
+<template>
+  <div class="border-t border-gray-100 p-8">
+    <h2 class="text-xl font-bold text-gray-900 mb-6">
+      Комментарии
+      <span v-if="totalComments" class="text-gray-500 text-base font-normal">({{ totalComments }})</span>
+    </h2>
+
+    <CommentForm :post-id="postId" @submitted="handleComment" />
+
+    <div v-if="loading" class="mt-6 space-y-3 animate-pulse">
+      <div class="h-16 bg-gray-100 rounded-2xl"></div>
+      <div class="h-16 bg-gray-100 rounded-2xl"></div>
+    </div>
+
+    <div v-else-if="!comments.length" class="mt-8 text-center py-10">
+      <svg class="w-12 h-12 mx-auto text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.5"
+          d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.86 9.86 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+        />
+      </svg>
+      <p class="text-gray-500 mt-3">Пока нет комментариев. Будьте первым!</p>
+    </div>
+
+    <div v-else class="mt-4 space-y-6">
+      <div v-for="comment in comments" :key="comment.id" class="flex gap-3">
+        <!-- Avatar -->
+        <div
+          class="shrink-0 w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold text-sm select-none"
+          :class="avatarClass(comment.author_login)"
+        >
+          {{ avatarInitial(comment) }}
+        </div>
+
+        <div class="flex-1 min-w-0">
+          <!-- Comment body -->
+          <div class="bg-white rounded-2xl rounded-tl-sm px-4 py-3 border border-gray-200 shadow-sm">
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1.5">
+              <router-link
+                v-if="commentAuthorLogin(comment)"
+                :to="{ name: 'Profile', params: { login: commentAuthorLogin(comment) } }"
+                class="font-semibold text-sm text-gray-900 hover:text-primary-600 transition-colors"
+              >
+                {{ commentAuthorName(comment) }}
+              </router-link>
+              <span v-else class="font-semibold text-sm text-gray-900">
+                {{ commentAuthorName(comment) }}
+              </span>
+
+              <span
+                v-if="isCommentByPostAuthor(comment)"
+                class="inline-block bg-primary-50 text-primary-700 text-[11px] font-medium px-2 py-0.5 rounded-full"
+              >
+                автор
+              </span>
+
+              <span class="text-xs text-gray-400">{{ formatDate(comment.created_at) }}</span>
+            </div>
+            <div class="text-sm text-gray-700">
+              <MarkdownPreview :markdown="comment.body" />
+            </div>
+          </div>
+
+          <!-- Replies -->
+          <div
+            v-if="comment.replies?.length"
+            class="mt-3 space-y-3 pl-4 border-l-2 border-gray-100"
+          >
+            <div v-for="reply in comment.replies" :key="reply.id" class="flex gap-2.5">
+              <div
+                class="shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-white font-semibold text-xs select-none"
+                :class="avatarClass(reply.author_login)"
+              >
+                {{ avatarInitial(reply) }}
+              </div>
+
+              <div class="flex-1 min-w-0">
+                <div class="bg-gray-50 rounded-2xl rounded-tl-sm px-3.5 py-2.5 border border-gray-100">
+                  <div class="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1">
+                    <router-link
+                      v-if="commentAuthorLogin(reply)"
+                      :to="{ name: 'Profile', params: { login: commentAuthorLogin(reply) } }"
+                      class="font-semibold text-xs text-gray-900 hover:text-primary-600 transition-colors"
+                    >
+                      {{ commentAuthorName(reply) }}
+                    </router-link>
+                    <span v-else class="font-semibold text-xs text-gray-900">
+                      {{ commentAuthorName(reply) }}
+                    </span>
+
+                    <span
+                      v-if="isCommentByPostAuthor(reply)"
+                      class="inline-block bg-primary-50 text-primary-700 text-[11px] font-medium px-2 py-0.5 rounded-full"
+                    >
+                      автор
+                    </span>
+
+                    <span class="text-xs text-gray-400">{{ formatDate(reply.created_at) }}</span>
+                  </div>
+                  <div class="text-sm text-gray-700">
+                    <MarkdownPreview :markdown="reply.body" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

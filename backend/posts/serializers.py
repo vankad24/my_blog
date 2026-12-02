@@ -20,6 +20,7 @@ class PostListSerializer(serializers.ModelSerializer):
     author_name = serializers.CharField(source='author.name', read_only=True)
     tags = TagSerializer(many=True, read_only=True)
     is_liked = serializers.SerializerMethodField()
+    comments_count = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = Post
@@ -27,7 +28,7 @@ class PostListSerializer(serializers.ModelSerializer):
             'id', 'title', 'content',
             'status',
             'author_login', 'author_name',
-            'tags', 'views', 'likes_count',
+            'tags', 'views', 'likes_count', 'comments_count',
             'published_at', 'created_at', 'is_liked',
         ]
 
@@ -45,13 +46,14 @@ class PostDetailSerializer(serializers.ModelSerializer):
     tags = TagSerializer(many=True, read_only=True)
     is_liked = serializers.SerializerMethodField()
     is_liking = serializers.SerializerMethodField()
+    comments_count = serializers.IntegerField(read_only=True)
 
     class Meta:
         model = Post
         fields = [
             'id', 'title', 'content',
             'author', 'tags',
-            'status', 'views', 'likes_count',
+            'status', 'views', 'likes_count', 'comments_count',
             'published_at', 'created_at', 'updated_at',
             'is_liked', 'is_liking',
         ]
