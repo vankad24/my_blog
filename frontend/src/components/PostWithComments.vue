@@ -76,7 +76,7 @@ async function toggleComments() {
         <button
           type="button"
           @click="toggleComments"
-          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-sm text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-sm border-none outline-none focus:outline-none focus:ring-0 text-gray-500 hover:bg-gray-100 hover:text-gray-700 transition-colors"
           :aria-expanded="commentsOpen"
         >
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
