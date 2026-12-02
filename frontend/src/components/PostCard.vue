@@ -197,7 +197,7 @@ function handleDelete() {
       </div>
 
       <!-- Meta -->
-      <div class="flex items-center justify-between text-sm text-gray-500">
+      <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-sm text-gray-500">
         <div class="flex items-center space-x-4">
           <router-link
             :to="{ name: 'Profile', params: { login: authorLogin } }"
@@ -206,6 +206,11 @@ function handleDelete() {
             {{ authorName }}
           </router-link>
           <span>{{ formatDate(post.published_at || post.created_at) }}</span>
+        </div>
+
+        <!-- Slot для дополнительного действия по центру (например, кнопки комментариев) -->
+        <div v-if="$slots['meta-center']" class="flex justify-center">
+          <slot name="meta-center" />
         </div>
         <div class="flex items-center space-x-4">
           <!-- Views -->
